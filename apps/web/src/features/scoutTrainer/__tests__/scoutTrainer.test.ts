@@ -8,6 +8,7 @@ import {
   saveCustomCourse,
 } from '../scoutService';
 import { computeBeforeAfterComparison } from '../personalTrainerService';
+import { CRICKET_DRILLS, evaluateCricketDrill } from '../cricketDrills';
 
 const ATHLETE: AthleteProfile = {
   id: 'real-ath-1',
@@ -168,5 +169,28 @@ describe('Scout / Admin Credibility, Outreach, Trainer & Custom Courses', () => 
     const imported = await importCourseByShareCode(saved.course!.shareCode, 'friend-1');
     expect(imported.ok).toBe(true);
     expect(imported.course?.title).toContain('Imported');
+  });
+
+  it('scores Cricket batting & bowling drills accurately across thresholds', () => {
+    expect(CRICKET_DRILLS.some((d) => d.category === 'batting')).toBe(true);
+    expect(CRICKET_DRILLS.some((d) => d.category === 'bowling')).toBe(true);
+
+    const ready = evaluateCricketDrill({
+      drillId: 'target_box_bowling',
+      completed: 24,
+      successful: 21,
+    });
+    expect(ready.accuracy).toBe(88);
+    expect(ready.status).toBe('Match Ready');
+    expect(ready.statusColor).toBe('#22c55e');
+
+    const needsWork = evaluateCricketDrill({
+      drillId: 'shadow_batting',
+      completed: 20,
+      successful: 4,
+    });
+    expect(needsWork.accuracy).toBe(20);
+    expect(needsWork.status).toBe('Needs Work');
+    expect(needsWork.statusColor).toBe('#ef4444');
   });
 });

@@ -20,6 +20,11 @@ import {
   computeBeforeAfterComparison,
 } from '@/features/scoutTrainer/personalTrainerService';
 import {
+  CRICKET_DRILLS,
+  evaluateCricketDrill,
+  type CricketDrillEvaluation,
+} from '@/features/scoutTrainer/cricketDrills';
+import {
   buildCourseShareWhatsAppUrl,
   deleteCustomCourse,
   importCourseByShareCode,
@@ -48,6 +53,9 @@ export default function TrainerCoursesPage() {
   const isTamil = preferences.language === 'ta';
 
   const [selectedSport, setSelectedSport] = useState('squat');
+  const [cricketCategory, setCricketCategory] = useState<'all' | 'batting' | 'bowling'>('all');
+  const [cricketAttempts, setCricketAttempts] = useState<Record<string, { completed: number; successful: number }>>({});
+  const [cricketEval, setCricketEval] = useState<CricketDrillEvaluation | null>(null);
   const [uploadedVideoUrl, setUploadedVideoUrl] = useState<string>('');
   const [uploadedFileName, setUploadedFileName] = useState<string>('');
 
@@ -366,6 +374,131 @@ export default function TrainerCoursesPage() {
               )}
             </div>
           </div>
+
+          {/* Dedicated Cricket Batting & Bowling Drill Module (from feat/3d-viz-assets 988cedae) */}
+          {(selectedSport === 'cricket_batting' || selectedSport === 'cricket_bowling') && (
+            <div
+              data-testid="cricket-drills-module"
+              className="mt-4 space-y-3 rounded-2xl border border-[#F5C451]/35 bg-[#1B182E]/90 p-5"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 className="text-sm font-extrabold text-[#FDE68A]">
+                    Cricket Personal Coach — Batting &amp; Bowling Drills
+                  </h3>
+                  <p className="text-[11px] text-[#CBD5E1]">
+                    Enter attempted &amp; clean hits to get instant scored coaching feedback (from <code className="text-[#C6F36C]">feat/3d-viz-assets</code>).
+                  </p>
+                </div>
+                <div className="flex gap-1.5">
+                  {(['all', 'batting', 'bowling'] as const).map((cat) => (
+                    <button
+                      key={cat}
+                      type="button"
+                      onClick={() => setCricketCategory(cat)}
+                      className={cn(
+                        'rounded-lg border px-2.5 py-1 text-[11px] font-bold capitalize cursor-pointer',
+                        cricketCategory === cat
+                          ? 'border-[#F5C451] bg-[#F5C451] text-[#2B1608]'
+                          : 'border-white/15 bg-white/5 text-[#E2E8F0]'
+                      )}
+                    >
+                      {cat}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="grid gap-3 md:grid-cols-2">
+                {CRICKET_DRILLS.filter((d) => cricketCategory === 'all' || d.category === cricketCategory).map((drill) => {
+                  const counts = cricketAttempts[drill.id] ?? { completed: drill.targetReps, successful: 0 };
+                  return (
+                    <div key={drill.id} className="space-y-2 rounded-xl border border-white/15 bg-black/30 p-3.5 text-xs">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="rounded-full bg-[#F5C451]/20 px-2 py-0.5 text-[10px] font-black uppercase text-[#FDE68A]">
+                          {drill.category} · {drill.difficulty}
+                        </span>
+                        <span className="font-mono text-[10px] text-[#94A3B8]">
+                          Target: {drill.targetReps} {drill.unit}
+                        </span>
+                      </div>
+                      <p className="font-extrabold text-white">{drill.name}</p>
+                      <p className="text-[11px] text-[#CBD5E1]">{drill.description}</p>
+                      <ul className="list-disc space-y-0.5 pl-4 text-[11px] text-[#A7F3D0]">
+                        {drill.cues.map((cue) => (
+                          <li key={cue}>{cue}</li>
+                        ))}
+                      </ul>
+                      <div className="flex flex-wrap items-center gap-2 pt-1">
+                        <input
+                          type="number"
+                          min={0}
+                          value={counts.completed}
+                          onChange={(e) =>
+                            setCricketAttempts((prev) => ({
+                              ...prev,
+                              [drill.id]: { ...counts, completed: Number(e.target.value) },
+                            }))
+                          }
+                          aria-label={`${drill.name} attempted`}
+                          className="w-20 rounded-lg border border-white/20 bg-white/10 px-2 py-1 text-[11px] text-white"
+                          placeholder="Total"
+                        />
+                        <input
+                          type="number"
+                          min={0}
+                          value={counts.successful}
+                          onChange={(e) =>
+                            setCricketAttempts((prev) => ({
+                              ...prev,
+                              [drill.id]: { ...counts, successful: Number(e.target.value) },
+                            }))
+                          }
+                          aria-label={`${drill.name} clean hits`}
+                          className="w-20 rounded-lg border border-white/20 bg-white/10 px-2 py-1 text-[11px] text-white"
+                          placeholder="Clean"
+                        />
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setCricketEval(
+                              evaluateCricketDrill({
+                                drillId: drill.id,
+                                completed: counts.completed,
+                                successful: counts.successful,
+                              })
+                            )
+                          }
+                          className="rounded-lg bg-[#C6F36C] px-3 py-1 text-[11px] font-black text-[#09111F] cursor-pointer"
+                        >
+                          Score Drill
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {cricketEval && (
+                <div
+                  data-testid="cricket-drill-eval-result"
+                  className="rounded-xl border border-white/20 bg-black/40 p-3.5 text-xs"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-extrabold text-white">{cricketEval.drillName}</span>
+                    <span
+                      className="rounded-full px-2.5 py-0.5 text-[10px] font-black uppercase text-[#09111F]"
+                      style={{ backgroundColor: cricketEval.statusColor }}
+                    >
+                      {cricketEval.status} · {cricketEval.accuracy}%
+                    </span>
+                  </div>
+                  <p className="mt-1 text-[11px] text-[#E2E8F0]">{cricketEval.coachTip}</p>
+                  <p className="mt-0.5 text-[10px] text-[#94A3B8]">Next Goal: {cricketEval.nextGoal}</p>
+                </div>
+              )}
+            </div>
+          )}
         </section>
 
         {/* Section 2: Custom Practice Course Builder */}
