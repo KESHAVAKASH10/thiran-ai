@@ -1,0 +1,18 @@
+import {describe,it,expect} from 'vitest';
+import {calculateAngle2D,toPixels} from '../src/geometry';
+import {OneEuroFilter,TemporalEngine} from '../src/temporal';
+import {PlanarCalibration} from '../src/calibration';
+import type {PoseObservation} from '../src/types';
+const pose=(t:number):PoseObservation=>({timestampMs:t,frameId:String(t),width:640,height:480,landmarks:[],worldLandmarks:[],subjectCount:1,source:'synthetic',modelVersion:'fixture'});
+describe('measurement foundations',()=>{it('angles and aspect conversion',()=>{expect(calculateAngle2D({x:0,y:1},{x:0,y:0},{x:1,y:0})).toBe(90);expect(calculateAngle2D({x:0,y:0},{x:0,y:0},{x:1,y:0})).toBeNull();expect(toPixels({x:.5,y:.5},640,480)).toMatchObject({x:320,y:240});});it('filters actual elapsed time',()=>{const f=new OneEuroFilter();expect(f.filter(0,0)).toBe(0);expect(f.filter(1,33)).toBeGreaterThan(0);expect(f.filter(1,66)).toBeLessThan(1);});it('rejects duplicates and gaps',()=>{const t=new TemporalEngine();t.process(pose(0));expect(t.process(pose(0)).reasonCodes).toContain('DUPLICATE_FRAME');expect(t.process(pose(500)).continuous).toBe(false);});it('maps reference plane and invalidates resolution changes',()=>{const c=new PlanarCalibration();c.calibrate([{x:0,y:0},{x:100,y:0},{x:100,y:100},{x:0,y:100}],[{x:0,y:0},{x:10,y:0},{x:10,y:10},{x:0,y:10}],640,480,'test');expect(c.project({x:50,y:50})).toEqual({x:5,y:5});expect(c.validate(1280,720)).toBe(false);expect(c.project({x:50,y:50})).toBeNull();});});
+import {PhysicsEngine} from '../src/physics';
+import {analyzeCamera} from '../src/camera-intelligence';
+import {ColorObjectProvider,synchronizeObjects} from '../src/object-fusion';
+it('rejects replayed frame IDs and invalid metadata',()=>{const t=new TemporalEngine();t.process({...pose(1),frameId:'a'});t.process(pose(2));expect(t.process({...pose(3),frameId:'a'}).continuous).toBe(false);expect(t.process({...pose(4),width:NaN}).reasonCodes).toContain('INVALID_METADATA');});
+it('does not estimate velocity for absent landmarks',()=>{const t=new TemporalEngine();t.process({...pose(0),landmarks:[{x:0,y:0,z:0,visibility:0,presence:1}]});expect(t.process({...pose(33),landmarks:[{x:1,y:0,z:0,visibility:1,presence:1}]}).velocities).toEqual([null]);});
+it('invalid calibration attempts remove previous mapping',()=>{const c=new PlanarCalibration();const pts=[{x:0,y:0},{x:1,y:0},{x:1,y:1},{x:0,y:1}];c.calibrate(pts,pts,10,10,'a');expect(()=>c.calibrate([],[],10,10,'b')).toThrow();expect(c.info.available).toBe(false);expect(c.project({x:0,y:0})).toBeNull();});
+it('requires explicit supported viewpoint',()=>{expect(analyzeCamera(null,pose(0),[]).reasonCodes).toContain('UNSUPPORTED_VIEWPOINT');expect(analyzeCamera(null,pose(0),[],{viewpointSupported:true}).ready).toBe(true);});
+it('physics rejects unavailable required observations',()=>{expect(new PhysicsEngine().evaluate(pose(0),[11]).valid).toBe(false);});
+it('color marker threshold rejects sparse scattered pixels',()=>{const data=new Uint8ClampedArray(40*40*4);for(let i=0;i<40;i++){data[(i*40+i)*4]=255;}expect(new ColorObjectProvider().infer({width:40,height:40,data} as ImageData,1)).toEqual([]);});
+it('color marker extracts solid reference and excludes stale evidence',()=>{const data=new Uint8ClampedArray(8*8*4);for(let i=0;i<64;i++)data[i*4]=255;const objects=new ColorObjectProvider().infer({width:8,height:8,data} as ImageData,100);expect(objects).toHaveLength(1);expect(synchronizeObjects(objects,200)).toHaveLength(0);});
+it('filter rejects invalid input',()=>{expect(()=>new OneEuroFilter().filter(NaN,1)).toThrow();});

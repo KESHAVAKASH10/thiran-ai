@@ -1,0 +1,463 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Outfit", "Inter", "Noto Sans Tamil", system-ui, -apple-system, sans-serif;
+  --font-sans: "Inter", "Noto Sans Tamil", system-ui, -apple-system, sans-serif;
+  --font-tamil: "Noto Sans Tamil", "Latha", "Nirmala UI", sans-serif;
+}
+
+:root {
+  --bg: #F4F1E8;
+  --surface: #EAE4D5;
+  --surface-elevated: #FFFFFF;
+  --text: #101820;
+  --text-muted: #46525E;
+  --border: #CEC6B4;
+  --accent: #A93617;
+  --on-accent: #FFFFFF;
+  --focus-ring: #101820;
+  --status-positive: #166534;
+  --status-warning: #92400E;
+  --status-danger: #991B1B;
+}
+
+html {
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  scroll-behavior: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+@keyframes thiranReelProgress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.thiran-reel-progress {
+  transform-origin: left center;
+  animation: thiranReelProgress 3.8s linear forwards;
+}
+
+@keyframes thiranKenBurnsA {
+  0% {
+    transform: scale(1.02) translate3d(0, 0, 0);
+  }
+  100% {
+    transform: scale(1.11) translate3d(-1.5%, -1%, 0);
+  }
+}
+
+@keyframes thiranKenBurnsB {
+  0% {
+    transform: scale(1.08) translate3d(-1%, 0.8%, 0);
+  }
+  100% {
+    transform: scale(1.01) translate3d(1.2%, -0.6%, 0);
+  }
+}
+
+.thiran-ken-burns-a {
+  animation: thiranKenBurnsA 5.5s ease-out forwards;
+  will-change: transform;
+}
+
+.thiran-ken-burns-b {
+  animation: thiranKenBurnsB 5.5s ease-out forwards;
+  will-change: transform;
+}
+
+/* Rich multi-sport editorial backdrop for the homepage (track lanes, stadium glows, court grid) */
+.thiran-home-sports-canvas {
+  position: relative;
+  background-color: #0E1D28;
+  background-image:
+    radial-gradient(ellipse 70% 45% at 12% 18%, rgba(16, 185, 129, 0.24), transparent 65%),
+    radial-gradient(ellipse 65% 42% at 88% 30%, rgba(245, 158, 11, 0.22), transparent 65%),
+    radial-gradient(ellipse 60% 45% at 20% 62%, rgba(99, 102, 241, 0.26), transparent 65%),
+    radial-gradient(ellipse 70% 45% at 85% 84%, rgba(234, 88, 12, 0.24), transparent 65%),
+    repeating-linear-gradient(
+      -18deg,
+      rgba(255, 255, 255, 0.035) 0px,
+      rgba(255, 255, 255, 0.035) 2px,
+      transparent 2px,
+      transparent 44px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgba(198, 243, 108, 0.04) 0px,
+      rgba(198, 243, 108, 0.04) 1px,
+      transparent 1px,
+      transparent 96px
+    );
+  color: #F4F7FC;
+}
+
+/* Stadium turf / court lane overlay used on the sample & feature zones */
+.thiran-court-motif {
+  background-color: #102A24;
+  background-image:
+    radial-gradient(circle at 50% 50%, transparent 118px, rgba(168, 230, 188, 0.14) 119px, rgba(168, 230, 188, 0.14) 121px, transparent 122px),
+    radial-gradient(circle at 50% 50%, rgba(168, 230, 188, 0.14) 0px, rgba(168, 230, 188, 0.14) 4px, transparent 5px),
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.03) 0px,
+      rgba(255, 255, 255, 0.03) 48px,
+      transparent 48px,
+      transparent 96px
+    ),
+    linear-gradient(135deg, #0E2A23 0%, #163932 50%, #0D2030 100%);
+}
+
+/* Track sprint stripe pattern for the "Four focused spaces" section */
+.thiran-track-lanes-bg {
+  background-color: #121B2E;
+  background-image:
+    radial-gradient(ellipse 65% 50% at 80% 20%, rgba(198, 243, 108, 0.14), transparent 60%),
+    radial-gradient(ellipse 60% 45% at 15% 75%, rgba(167, 139, 250, 0.18), transparent 60%),
+    repeating-linear-gradient(
+      -10deg,
+      transparent 0px,
+      transparent 38px,
+      rgba(255, 255, 255, 0.045) 38px,
+      rgba(255, 255, 255, 0.045) 40px
+    ),
+    linear-gradient(180deg, #101A2B 0%, #1A2138 50%, #12232B 100%);
+}
+
+/* Frosted glassy UI utilities (high contrast, specular edge highlights) */
+.thiran-glass-btn {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.06) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  backdrop-filter: blur(14px) saturate(150%);
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.38),
+    0 8px 24px rgba(0, 0, 0, 0.24);
+  transition: transform 180ms ease, background 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.thiran-glass-btn:hover {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.26) 0%, rgba(255, 255, 255, 0.11) 100%);
+  border-color: rgba(255, 255, 255, 0.5);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    0 12px 28px rgba(0, 0, 0, 0.3);
+  transform: translateY(-1px);
+}
+
+.thiran-glass-btn-lime {
+  background: linear-gradient(135deg, rgba(198, 243, 108, 0.92) 0%, rgba(168, 230, 188, 0.84) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  color: #09111E;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.72),
+    0 10px 30px rgba(198, 243, 108, 0.3);
+  transition: transform 180ms ease, filter 180ms ease, box-shadow 180ms ease;
+}
+
+.thiran-glass-btn-lime:hover {
+  filter: brightness(1.06);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    0 14px 36px rgba(198, 243, 108, 0.42);
+  transform: translateY(-1px);
+}
+
+.thiran-glass-panel {
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.05) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  backdrop-filter: blur(18px) saturate(155%);
+  -webkit-backdrop-filter: blur(18px) saturate(155%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    0 18px 42px rgba(0, 0, 0, 0.28);
+}
+
+html[lang="ta"] body {
+  font-family: var(--font-tamil), var(--font-sans);
+  line-height: 1.65;
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--bg);
+  color: var(--text);
+  transition: background-color 220ms ease, color 220ms ease;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Ensure headings scale gracefully in both English display and Tamil script */
+.font-display-heading {
+  font-family: var(--font-display);
+  letter-spacing: -0.025em;
+}
+
+html[lang="ta"] .font-display-heading {
+  font-family: var(--font-tamil), var(--font-sans);
+  letter-spacing: 0;
+  line-height: 1.3;
+}
+
+/* High-visibility focus indicators across all 5 palettes */
+*:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+/* Running-track editorial motif used in "See how Thiran works" */
+.running-track-motif {
+  background-image:
+    repeating-linear-gradient(
+      -12deg,
+      transparent 0px,
+      transparent 26px,
+      color-mix(in srgb, var(--border) 55%, transparent) 26px,
+      color-mix(in srgb, var(--border) 55%, transparent) 28px
+    );
+}
+
+/* True 3D slab stage & flip card utilities for Athlete Report Card */
+.thiran-3d-scene,
+.thiran-flip-scene {
+  perspective: 1100px;
+}
+
+.thiran-3d-slab,
+.thiran-flip-inner {
+  position: relative;
+  width: 100%;
+  transform-style: preserve-3d;
+  -webkit-transform-style: preserve-3d;
+}
+
+.thiran-3d-face,
+.thiran-flip-face {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transition: opacity 220ms ease;
+}
+
+.thiran-3d-front {
+  transform: translateZ(8px);
+}
+
+.thiran-3d-back,
+.thiran-flip-back {
+  transform: rotateY(180deg) translateZ(8px);
+}
+
+.thiran-3d-edge-left {
+  position: absolute;
+  top: 28px;
+  bottom: 28px;
+  left: 0;
+  width: 14px;
+  transform: translateX(-7px) rotateY(-90deg);
+  border-radius: 4px;
+  opacity: 0.92;
+}
+
+.thiran-3d-edge-right {
+  position: absolute;
+  top: 28px;
+  bottom: 28px;
+  right: 0;
+  width: 14px;
+  transform: translateX(7px) rotateY(90deg);
+  border-radius: 4px;
+  opacity: 0.92;
+}
+
+/* Dark Learn Studio Canvas: deep obsidian-crimson blended with warm light-yellow ambient glows */
+.thiran-learn-studio-bg {
+  background-color: #14080A;
+  background-image:
+    radial-gradient(ellipse 62% 46% at 8% 10%, rgba(220, 38, 38, 0.28), transparent 62%),
+    radial-gradient(ellipse 58% 42% at 92% 14%, rgba(253, 224, 71, 0.22), transparent 62%),
+    radial-gradient(ellipse 56% 44% at 84% 68%, rgba(185, 28, 28, 0.26), transparent 62%),
+    radial-gradient(ellipse 58% 44% at 14% 82%, rgba(254, 240, 138, 0.17), transparent 64%);
+}
+
+/* Light-yellow to crimson-red top accent strip used on dark Learn cards */
+.thiran-learn-rainbow-bar {
+  background: linear-gradient(90deg, #FEF08A 0%, #FACC15 28%, #F97316 58%, #DC2626 84%, #991B1B 100%);
+}
+
+/* Dark Athletic Fitness Battery Arena Backdrop: stadium floodlights, turf glow & track lanes */
+.thiran-battery-arena-bg {
+  position: relative;
+  background-color: #060C17;
+  background-image:
+    radial-gradient(ellipse 68% 45% at 12% 10%, rgba(198, 243, 108, 0.16), transparent 62%),
+    radial-gradient(ellipse 60% 44% at 88% 12%, rgba(56, 189, 248, 0.18), transparent 60%),
+    radial-gradient(ellipse 58% 42% at 82% 84%, rgba(245, 196, 81, 0.14), transparent 62%),
+    radial-gradient(ellipse 64% 48% at 18% 82%, rgba(16, 185, 129, 0.14), transparent 64%),
+    repeating-linear-gradient(
+      -18deg,
+      rgba(255, 255, 255, 0.025) 0px,
+      rgba(255, 255, 255, 0.025) 1.5px,
+      transparent 1.5px,
+      transparent 40px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgba(198, 243, 108, 0.03) 0px,
+      rgba(198, 243, 108, 0.03) 1px,
+      transparent 1px,
+      transparent 108px
+    );
+}
+
+/* Multi-color Administrator Stadium Analytics Backdrop */
+.thiran-admin-stadium-bg {
+  background-color: #0A1324;
+  background-image:
+    radial-gradient(ellipse 60% 40% at 8% 12%, rgba(56, 189, 248, 0.2), transparent 62%),
+    radial-gradient(ellipse 55% 42% at 92% 16%, rgba(198, 243, 108, 0.16), transparent 62%),
+    radial-gradient(ellipse 58% 44% at 14% 72%, rgba(167, 139, 250, 0.2), transparent 62%),
+    radial-gradient(ellipse 60% 45% at 88% 82%, rgba(255, 107, 74, 0.18), transparent 62%),
+    radial-gradient(ellipse 50% 35% at 50% 46%, rgba(245, 196, 81, 0.08), transparent 65%),
+    repeating-linear-gradient(
+      -15deg,
+      rgba(255, 255, 255, 0.025) 0px,
+      rgba(255, 255, 255, 0.025) 1.5px,
+      transparent 1.5px,
+      transparent 48px
+    );
+}
+
+/* Silky GPU-composited route transition (no blocking / no layout shift / no stuck state) */
+@keyframes thiranRouteEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.thiran-route-enter {
+  animation: thiranRouteEnter 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: opacity, transform;
+}
+
+/* Respect reduced motion globally when OS or user preference enables it */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@keyframes thiran-cracker-burst {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(0.4);
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(1.15) rotate(210deg);
+  }
+}
+
+@keyframes thiran-rocket-launch {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 120px, 0) scaleY(1.4);
+  }
+  20% {
+    opacity: 1;
+  }
+  58% {
+    opacity: 1;
+    transform: translate3d(var(--rx, 0px), -170px, 0) scaleY(0.8);
+  }
+  72% {
+    opacity: 0;
+    transform: translate3d(var(--rx, 0px), -190px, 0) scale(0.2);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--rx, 0px), -190px, 0) scale(0.2);
+  }
+}
+
+@keyframes thiran-rocket-flash {
+  0%, 52% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.2);
+  }
+  65% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.4);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(2.2);
+  }
+}
+
+@keyframes thiran-rep-pop {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 16px) scale(0.75);
+  }
+  18% {
+    opacity: 1;
+    transform: translate(-50%, 0px) scale(1.06);
+  }
+  30% {
+    transform: translate(-50%, 0px) scale(1);
+  }
+  80% {
+    opacity: 1;
+    transform: translate(-50%, -6px) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -22px) scale(0.92);
+  }
+}
+
+/* WCAG 2.2 AA High-Contrast Mode */
+html[data-high-contrast="true"] {
+  --bg: #000000 !important;
+  --surface: #121212 !important;
+  --surface-elevated: #1A1A1A !important;
+  --text: #FFFFFF !important;
+  --text-muted: #F0F0F0 !important;
+  --border: #FFFFFF !important;
+  --accent: #FFFF00 !important;
+  --on-accent: #000000 !important;
+  --focus-ring: #00FFFF !important;
+}
+
+html[data-high-contrast="true"] *:focus-visible {
+  outline: 4px solid #00FFFF !important;
+  outline-offset: 3px !important;
+}
+
+html[data-reduced-motion="true"] *,
+html[data-reduced-motion="true"] *::before,
+html[data-reduced-motion="true"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}

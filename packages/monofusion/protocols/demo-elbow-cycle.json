@@ -1,0 +1,18 @@
+{
+  "$schema": "./schema.json",
+  "id": "demo-elbow-cycle",
+  "version": "1.0.0",
+  "name": "Provisional elbow bend and return demonstration",
+  "requiredLandmarks": [11, 13, 15],
+  "requiredObjects": [],
+  "calibrationRequired": false,
+  "minFps": 10,
+  "initialState": "READY",
+  "completedState": "COMPLETED",
+  "states": ["READY", "PHASE_A", "PHASE_B", "COMPLETED"],
+  "transitions": [
+    {"id":"observe-straight","from":"READY","to":"PHASE_A","metric":"elbowAngle","operator":"gte","threshold":150,"minFrames":3,"minDurationMs":100},
+    {"id":"observe-bent","from":"PHASE_A","to":"PHASE_B","metric":"elbowAngle","operator":"lte","threshold":85,"minFrames":3,"minDurationMs":100},
+    {"id":"observe-return","from":"PHASE_B","to":"COMPLETED","metric":"elbowAngle","operator":"gte","threshold":150,"minFrames":3,"minDurationMs":100}
+  ]
+}

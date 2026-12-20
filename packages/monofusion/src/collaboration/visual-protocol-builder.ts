@@ -1,0 +1,10 @@
+import {BODY_ANGLE_JOINTS,type BodyAngle} from '../exercises/angles';
+import {validateProtocol,type ProtocolDefinition} from '../protocol';
+import {exerciseProtocol} from '../core/protocols';
+import {ExerciseRuntime,type ExerciseKind,type ExerciseOptions,MOVEMENT_EVIDENCE_POLICY} from '../exercises';
+import {copy,required} from './shared';
+export interface ProtocolDraft {id:string;version:string;name:string;exercise:ExerciseKind;options:ExerciseOptions;definition:ProtocolDefinition;policy:typeof MOVEMENT_EVIDENCE_POLICY;status:'draft'}
+export class VisualProtocolBuilder {
+ build(input:{id:string;version:string;name:string;exercise:ExerciseKind;options?:ExerciseOptions}):ProtocolDraft {required(input.id,100);required(input.version,50);required(input.name,200);const selected=copy(input.options??{});delete selected.floorLine;delete selected.barLine;const runtime=new ExerciseRuntime(input.exercise,selected);if((input.options?.minDurationMs??200)>(input.options?.maxDurationMs??15000))throw Error('Minimum duration must not exceed maximum duration.');const definition=exerciseProtocol(input.exercise);definition.id=input.id;definition.version=input.version;definition.name=input.name;definition.requiredLandmarks=[...new Set([...definition.requiredLandmarks,...(runtime.options.angleRules??[]).flatMap(r=>[...BODY_ANGLE_JOINTS[r.angle]])])];validateProtocol(definition);return {id:input.id,version:input.version,name:input.name,exercise:input.exercise,options:copy(runtime.options),definition,policy:copy(MOVEMENT_EVIDENCE_POLICY),status:'draft'};}
+ fromForm(form:FormData){return this.build({id:String(form.get('id')??''),version:String(form.get('version')??''),name:String(form.get('name')??''),exercise:String(form.get('exercise')) as ExerciseKind,options:{dwellFrames:Number(form.get('dwell')),minDurationMs:Number(form.get('minimum')),maxDurationMs:Number(form.get('maximum')),...(form.get('angle')&&form.get('angle')!=='none'?{angleRules:[{angle:String(form.get('angle')) as BodyAngle,phase:String(form.get('anglePhase')) as 'excursion',min:Number(form.get('angleMin')),max:Number(form.get('angleMax'))}]}:{})}});}
+}

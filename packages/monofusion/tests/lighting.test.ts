@@ -1,0 +1,5 @@
+import {it,expect} from 'vitest';import {getLightingPlan,enhanceLighting} from '../src/lighting';
+function image(values:number[]){const data=new Uint8ClampedArray(values.flatMap(v=>[v,v,v,255]));return {data,width:values.length,height:1,colorSpace:'srgb'} as ImageData;}
+it('abstains for dark flat frames',()=>{const i=image([4,4,4,4]);const p=getLightingPlan(i);expect(p.status).toBe('insufficient');expect(p.reasonCodes).toContain('LOW_LIGHT');expect(enhanceLighting(i,p).data).toEqual(i.data);});
+it('enhances moderate detailed light using bounded deterministic LUT',()=>{const i=image([25,40,70,90]);const p=getLightingPlan(i);expect(p.status).toBe('enhance');const e=enhanceLighting(i,p);expect(e.data[0]).toBeGreaterThan(i.data[0]);expect(i.data[0]).toBe(25);expect(e.data[3]).toBe(255);expect(p.noiseIndicator).toBeGreaterThan(0);});
+it('preserves well-lit input and reports clipping',()=>{const i=image([150,200,255,180]);const p=getLightingPlan(i);expect(p.status).toBe('good');expect(p.clippedFraction).toBe(.25);expect(enhanceLighting(i,p).data).toEqual(i.data);});

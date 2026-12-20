@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" fill="none">
+  <defs>
+    <linearGradient id="puBg" x1="0" y1="0" x2="640" y2="400" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1E1838" />
+      <stop offset="100%" stop-color="#3E2A6E" />
+    </linearGradient>
+  </defs>
+  <rect width="640" height="400" fill="url(#puBg)" />
+  <path d="M0 322H640" stroke="#E9DDFF" stroke-opacity="0.35" stroke-width="3" />
+  <!-- Straight plank reference line -->
+  <line x1="150" y1="295" x2="450" y2="178" stroke="#C6F36C" stroke-opacity="0.55" stroke-width="3" stroke-dasharray="8 6" />
+  <!-- Athlete in crisp push-up plank -->
+  <circle cx="468" cy="160" r="19" fill="#F4F1E8" />
+  <path d="M168 308 L296 248 L430 182" stroke="#F4F1E8" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M430 182 L418 250 L432 316" stroke="#A8E6BC" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" />
+  <circle cx="430" cy="182" r="9" fill="#C6F36C" />
+  <circle cx="296" cy="248" r="9" fill="#C6F36C" />
+  <circle cx="418" cy="250" r="9" fill="#FCD34D" />
+</svg>

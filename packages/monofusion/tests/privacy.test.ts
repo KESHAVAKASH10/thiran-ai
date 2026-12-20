@@ -1,0 +1,2 @@
+import {it,expect,vi} from 'vitest';import {SessionResources} from '../src/privacy';
+it('releases all resources despite one failure and clears retained callbacks',()=>{const resources=new SessionResources();const stop=vi.fn();resources.add(()=>{throw Error('failed cleanup');});resources.trackStream({getTracks:()=>[{stop}]} as unknown as MediaStream);expect(resources.clear()).toHaveLength(1);expect(stop).toHaveBeenCalledOnce();expect(resources.size).toBe(0);resources.clear();expect(stop).toHaveBeenCalledOnce();});

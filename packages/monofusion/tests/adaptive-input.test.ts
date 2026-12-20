@@ -1,0 +1,3 @@
+import {it,expect} from 'vitest';import {AdaptiveInference} from '../src/adaptive-inference';
+it('bounds inference resolution without changing aspect ratio',()=>{const a=new AdaptiveInference();expect(a.getInputSize(1920,1080)).toEqual({width:960,height:540});a.setMode('BATTERY_SAVER');expect(a.getInputSize(1920,1080)).toEqual({width:640,height:360});expect(a.getInputSize(320,240)).toEqual({width:320,height:240});});
+it('uses measured high latency to reduce input and reports selected model',()=>{const a=new AdaptiveInference();a.setMode('PERFORMANCE');a.record(150,0);expect(a.getInputSize(1920,1080).width).toBe(640);a.setModel('full');expect(a.getMetrics().activeModel).toBe('pose_landmarker_full/1');expect(()=>a.getInputSize(0,100)).toThrow();});

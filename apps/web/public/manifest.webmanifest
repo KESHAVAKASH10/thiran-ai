@@ -1,0 +1,17 @@
+{
+  "name": "Thiran AI — Sports Discovery & Assessment",
+  "short_name": "Thiran AI",
+  "description": "Offline-ready grassroots sports discovery, client-side pose assessment, and district performance platform.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0A1324",
+  "theme_color": "#0B1324",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

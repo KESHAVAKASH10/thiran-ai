@@ -1,0 +1,3 @@
+import {describe,it,expect,vi} from 'vitest';
+import {CameraFrameSource} from '../src/capture';
+describe('capture cleanup',()=>{it('stops every camera track on dispose',async()=>{const stop=vi.fn();const track={stop,onended:null,onmute:null};Object.defineProperty(globalThis,'navigator',{configurable:true,value:{mediaDevices:{getUserMedia:async()=>({getTracks:()=>[track],getVideoTracks:()=>[track]})}}});globalThis.requestAnimationFrame=vi.fn(()=>1);globalThis.cancelAnimationFrame=vi.fn();const video={srcObject:null,play:async()=>{},muted:false,playsInline:false} as unknown as HTMLVideoElement;const source=new CameraFrameSource(video);await source.start();source.dispose();expect(stop).toHaveBeenCalledOnce();expect(video.srcObject).toBeNull();});});

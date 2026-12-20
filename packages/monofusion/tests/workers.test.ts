@@ -1,0 +1,5 @@
+import {describe,it,expect,vi} from 'vitest';
+const state=vi.hoisted(()=>({closed:0,initialized:0}));
+vi.mock('../src/pose',()=>({MediaPipePoseProvider:class {async initialize(){state.initialized++;}async infer(frame:unknown){return frame;}dispose(){state.closed++;}}}));
+import {ResilientPoseProvider} from '../src/workers';
+describe('worker provider lifecycle',()=>{it('selects explicit main thread path and resets graph',async()=>{const p=new ResilientPoseProvider(false);await p.initialize();expect(p.executionPath).toBe('main-thread');expect(p.fallbackReason).toContain('selected');p.reset();expect(p.executionPath).toBe('uninitialized');await expect(p.infer({} as never)).rejects.toThrow('not initialized');await p.initialize();expect(state.initialized).toBeGreaterThan(1);p.dispose();});it('falls back when worker capability is absent',async()=>{const p=new ResilientPoseProvider();await p.initialize();expect(p.executionPath).toBe('main-thread');expect(p.fallbackReason).toContain('unavailable');p.dispose();});});

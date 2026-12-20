@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="thiranBg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0B1324" />
+      <stop offset="55%" stop-color="#1E3A5F" />
+      <stop offset="100%" stop-color="#0F3D33" />
+    </linearGradient>
+    <linearGradient id="thiranPeak" x1="12" y1="50" x2="54" y2="12" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FF6B4A" />
+      <stop offset="48%" stop-color="#F5C451" />
+      <stop offset="100%" stop-color="#C6F36C" />
+    </linearGradient>
+    <linearGradient id="thiranWave" x1="16" y1="22" x2="50" y2="22" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8" />
+      <stop offset="100%" stop-color="#C6F36C" />
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#thiranBg)" />
+  <rect x="2" y="2" width="60" height="60" rx="14" stroke="#FFFFFF" stroke-opacity="0.16" stroke-width="1.5" />
+  <!-- Dynamic angled top crossbar ("T" motion wing) -->
+  <path d="M13 21.5L51 15L47.5 23.5L13 29Z" fill="url(#thiranWave)" />
+  <!-- Athletic apex runner chevron stem -->
+  <path d="M26 29L35 27.5L29 51L21 48.5L26 29Z" fill="url(#thiranPeak)" />
+  <!-- Trailing speed stripe -->
+  <path d="M39 34L48.5 32.5L43 45L36 43.5L39 34Z" fill="#FF6B4A" />
+  <!-- Precision motion pulse node -->
+  <circle cx="49" cy="28" r="3.4" fill="#C6F36C" />
+</svg>

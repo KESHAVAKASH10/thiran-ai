@@ -1,0 +1,3 @@
+import type {PoseObservation} from '../src/types';
+export function syntheticPose(timestampMs:number,angle=170):PoseObservation {const landmarks=Array.from({length:33},()=>({x:.5,y:.5,z:0,visibility:1,presence:1}));landmarks[11]={x:.35,y:.3,z:0,visibility:1,presence:1};landmarks[13]={x:.35,y:.5,z:0,visibility:1,presence:1};const r=angle*Math.PI/180;landmarks[15]={x:.35+Math.sin(r)*.2,y:.5-Math.cos(r)*.2,z:0,visibility:1,presence:1};return {frameId:`fixture-${timestampMs}`,timestampMs,width:640,height:640,landmarks,worldLandmarks:[],subjectCount:1,source:'synthetic',modelVersion:'synthetic-fixture/1'};}
+export const cycleAngles=[170,170,170,170,60,60,60,60,170,170,170,170];

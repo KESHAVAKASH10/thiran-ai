@@ -1,0 +1,150 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MonoFusion protocol definition",
+  "type": "object",
+  "required": [
+    "id",
+    "version",
+    "name",
+    "requiredLandmarks",
+    "requiredObjects",
+    "calibrationRequired",
+    "minFps",
+    "initialState",
+    "completedState",
+    "states",
+    "transitions"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "requiredLandmarks": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 32
+      }
+    },
+    "requiredObjects": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "calibrationRequired": {
+      "type": "boolean"
+    },
+    "minFps": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "initialState": {
+      "type": "string"
+    },
+    "completedState": {
+      "type": "string"
+    },
+    "states": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 100,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "transitions": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "from",
+          "to",
+          "metric",
+          "operator",
+          "threshold",
+          "minFrames",
+          "minDurationMs"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "from": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          },
+          "metric": {
+            "type": "string",
+            "minLength": 1
+          },
+          "operator": {
+            "enum": [
+              "gte",
+              "lte"
+            ]
+          },
+          "threshold": {
+            "type": "number"
+          },
+          "minFrames": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000
+          },
+          "minDurationMs": {
+            "type": "number",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "maxActionDurationMs": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "evidenceRequirements": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "minVisibility": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "minPresence": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "reviewRequired": {
+          "type": "boolean"
+        },
+        "measurementId": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}
