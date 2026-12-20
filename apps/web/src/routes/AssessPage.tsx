@@ -43,6 +43,12 @@ import type {
   VisionEngineEvent,
 } from '@thiran/contracts';
 import type { LiveVisionAdapter, MonoFusionLiveTelemetry } from '@/adapters/liveVisionAdapter';
+import {
+  MediaPipeMalpracticeGuard,
+  getMalpracticeAlertText,
+  type MalpracticeGuardStatus,
+  type MalpracticeViolation,
+} from '@/adapters/malpracticeGuard';
 import { SampleVisionAdapter } from '@/adapters/sampleVisionAdapter';
 import { contentCatalogAdapter } from '@/adapters/contentCatalogAdapter';
 import { createSampleReceipt, getFramesForProtocol, SAMPLE_SPRINT_FRAMES } from '@/adapters/sampleData';
@@ -217,6 +223,10 @@ export function AssessPage() {
   const [inspectedFrame, setInspectedFrame] = useState<LandmarkFrame | null>(null);
   const [highlightedJoints, setHighlightedJoints] = useState<string[]>([]);
   const [liveTelemetry, setLiveTelemetry] = useState<MonoFusionLiveTelemetry | null>(null);
+  const [malpracticeGuardStatus, setMalpracticeGuardStatus] =
+    useState<MalpracticeGuardStatus>('idle');
+  const [malpracticeViolation, setMalpracticeViolation] = useState<MalpracticeViolation | null>(null);
+  const malpracticeGuardRef = useRef<MediaPipeMalpracticeGuard | null>(null);
   const [celebrationOpen, setCelebrationOpen] = useState(false);
   const [celebrationMode, setCelebrationMode] = useState<'goal' | 'session'>('goal');
   const [repPopBanner, setRepPopBanner] = useState<{ count: number; seq: number } | null>(null);
@@ -348,6 +358,78 @@ export function AssessPage() {
     },
     [handleEngineEvent]
   );
+
+  // MediaPipe live electronic-device & malpractice guard (stops test immediately on phone/screen/multi-person)
+  useEffect(() => {
+    const video = videoRef.current;
+    const shouldMonitor =
+      Boolean(liveStream) &&
+      Boolean(video) &&
+      assessment.source === 'live' &&
+      !malpracticeViolation &&
+      (assessment.state === 'active' ||
+        assessment.state === 'ready' ||
+        assessment.state === 'checking_setup');
+
+    if (!shouldMonitor || !video) {
+      malpracticeGuardRef.current?.stopMonitoring();
+      return;
+    }
+
+    if (!malpracticeGuardRef.current) {
+      malpracticeGuardRef.current = new MediaPipeMalpracticeGuard();
+    }
+
+    malpracticeGuardRef.current.start(video, {
+      onStatus: (st) => {
+        if (isMountedRef.current) setMalpracticeGuardStatus(st);
+      },
+      onViolation: (violation) => {
+        if (!isMountedRef.current) return;
+        stopCountdown();
+        try {
+          liveAdapterRef.current?.dispose();
+          liveAdapterRef.current = null;
+        } catch {
+          // ignore
+        }
+        // Stop live camera tracks immediately so no further valid reps can be counted
+        cleanupMediaStream();
+        const alertText = getMalpracticeAlertText(violation, preferences.language);
+        setMalpracticeViolation(violation);
+        setAssessment((prev) => ({
+          ...prev,
+          state: 'error',
+          reasonCodes: [violation.code],
+          errorMessage: alertText,
+        }));
+        speakVoiceInstruction(alertText, preferences.language, preferences.audioCuesEnabled, {
+          priority: true,
+        });
+      },
+    });
+
+    return () => {
+      malpracticeGuardRef.current?.stopMonitoring();
+    };
+  }, [
+    liveStream,
+    assessment.source,
+    assessment.state,
+    malpracticeViolation,
+    preferences.language,
+    preferences.audioCuesEnabled,
+    setAssessment,
+    stopCountdown,
+    cleanupMediaStream,
+  ]);
+
+  useEffect(() => {
+    return () => {
+      malpracticeGuardRef.current?.dispose();
+      malpracticeGuardRef.current = null;
+    };
+  }, []);
 
   // Sync MediaStream onto <video> when live camera is active
   useEffect(() => {
@@ -1446,10 +1528,61 @@ export function AssessPage() {
                         className="pointer-events-none absolute inset-4 rounded-xl border-2 border-dashed border-[#C6F36C]/80"
                       />
                     )}
-                    <div className="pointer-events-none absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-lg bg-black/75 px-2.5 py-1 text-xs font-semibold text-[#C6F36C]">
-                      <Camera className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>{t('assess.sourceLive')}</span>
+                    <div className="pointer-events-none absolute left-3 top-3 flex flex-wrap items-center gap-1.5">
+                      <span className="inline-flex items-center gap-1.5 rounded-lg bg-black/75 px-2.5 py-1 text-xs font-semibold text-[#C6F36C]">
+                        <Camera className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>{t('assess.sourceLive')}</span>
+                      </span>
+                      <span
+                        data-testid="malpractice-guard-status"
+                        className={cn(
+                          'inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[10px] font-bold uppercase',
+                          malpracticeGuardStatus === 'active'
+                            ? 'bg-emerald-950/85 text-emerald-300'
+                            : malpracticeGuardStatus === 'loading'
+                              ? 'bg-amber-950/85 text-amber-200'
+                              : 'bg-slate-900/85 text-slate-300'
+                        )}
+                      >
+                        <ShieldAlert className="h-3 w-3" aria-hidden="true" />
+                        <span>
+                          {malpracticeGuardStatus === 'active'
+                            ? 'Device Guard ON'
+                            : malpracticeGuardStatus === 'loading'
+                              ? 'Guard Loading'
+                              : malpracticeGuardStatus === 'unavailable'
+                                ? 'Guard Offline'
+                                : 'Device Guard'}
+                        </span>
+                      </span>
                     </div>
+                    {malpracticeViolation && (
+                      <div
+                        role="alert"
+                        data-testid="malpractice-alert-banner"
+                        className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 bg-red-950/92 p-5 text-center text-white backdrop-blur-sm"
+                      >
+                        <AlertOctagon className="h-10 w-10 text-red-400" aria-hidden="true" />
+                        <p className="font-display-heading text-xl font-black uppercase tracking-wide text-red-200">
+                          Malpractice Detected — Test Stopped
+                        </p>
+                        <p className="max-w-md text-sm font-semibold text-white">
+                          {getMalpracticeAlertText(malpracticeViolation, preferences.language)}
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setMalpracticeViolation(null);
+                            malpracticeGuardRef.current?.resetViolation();
+                            resetAssessment(assessment.sportId, assessment.protocolId);
+                          }}
+                          data-testid="malpractice-restart-btn"
+                          className="rounded-xl bg-[#C6F36C] px-4 py-2 text-xs font-black text-[#09111F] cursor-pointer"
+                        >
+                          Remove Device &amp; Restart Test
+                        </button>
+                      </div>
+                    )}
                     {liveTelemetry && (
                       <div className="pointer-events-none absolute right-3 top-3 inline-flex items-center gap-2 rounded-lg bg-black/80 px-3 py-1.5 font-mono text-xs font-bold text-white">
                         <span className="text-[#C6F36C]">
